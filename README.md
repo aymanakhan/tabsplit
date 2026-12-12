@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# tabsplit
 
-## Getting Started
+Split shared costs with roommates or on a trip. Everyone logs what they paid, and tabsplit works
+out the fewest payments needed to settle up.
 
-First, run the development server:
+> **Status:** in progress. The settle-up engine is built and tested; the web app is next.
+
+## Features
+
+- [x] Exact money math in whole cents (no floating-point rounding errors)
+- [x] Even splits where leftover pennies are handed out fairly, so totals always match
+- [x] Settle-up algorithm that turns a pile of expenses into a short list of payments
+- [ ] Groups, members and expenses in a web app
+- [ ] Accounts and invite links
+- [ ] Live updates when someone in the group adds an expense
+- [ ] Uneven splits (by amount, percentage or shares)
+
+## How it works
+
+### Balances
+
+Every expense adds the full amount to the payer's balance and subtracts each person's share from
+theirs. A positive balance means the group owes you; a negative one means you owe the group. All
+balances always add up to exactly zero.
+
+### Settling up
+
+tabsplit uses a greedy algorithm: the person who owes the most pays the person who is owed the most,
+as much as they can, and this repeats until everyone is at zero. Each payment fully settles at least
+one person, so a group of `n` people never needs more than `n - 1` payments. A chain like
+"Ana owes Ben, Ben owes Cal" collapses into a single payment from Ana to Cal.
+
+Finding the true minimum number of payments is NP-hard, so the greedy approach is the practical choice.
+
+## Tech stack
+
+- TypeScript, Next.js (App Router), React, Tailwind CSS
+- Vitest for tests
+
+## Run it locally
+
+Requires Node.js 20 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm test        # run the test suite
+npm run dev     # start the app at http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+lib/money.ts     cents parsing, formatting and even splits
+lib/settle.ts    balances and the settle-up algorithm
+lib/*.test.ts    tests
+app/             the Next.js web app
+```
