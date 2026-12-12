@@ -1,0 +1,116 @@
+// The core of tabsplit: given who paid for what, work out who owes whom.
+//
+// Step 1 (computeBalances): add up each person's net balance.
+//   Positive balance = the group owes them money. Negative = they owe the group.
+// Step 2 (settleUp): turn those balances into a short list of payments.
+
+import { splitEvenly } from "./money";
+
+export interface Expense {
+  description: string;
+  amountCents: number;
+  paidBy: string;
+  splitAmong: string[];
+}
+
+export interface Payment {
+  from: string;
+  to: string;
+  amountCents: number;
+}
+
+/** Works out each member's net balance in cents. All balances always add up to 0. */
+export function computeBalances(members: string[], expenses: Expense[]): Map<string, number> {
+  const balances = new Map<string, number>();
+  for (const member of members) {
+    balances.set(member, 0);
+  }
+
+  for (const expense of expenses) {
+    checkExpense(expense, balances);
+
+    // The payer fronted the whole amount, so the group owes them that much...
+    addTo(balances, expense.paidBy, expense.amountCents);
+
+    // ...and everyone who shared it (possibly including the payer) owes their share.
+    const shares = splitEvenly(expense.amountCents, expense.splitAmong.length);
+    expense.splitAmong.forEach((person, i) => {
+      addTo(balances, person, -shares[i]);
+    });
+  }
+
+  return balances;
+}
+
+/**
+ * Turns balances into payments that settle everyone up.
+ *
+ * Greedy approach: repeatedly have the person who owes the MOST pay the person
+ * who is owed the MOST, as much as possible. Each payment fully settles at least
+ * one person, so a group of n people needs at most n - 1 payments.
+ *
+ * (Finding the absolute minimum number of payments is a much harder problem
+ * (NP-hard), so real apps use a greedy approach like this one.)
+ */
+export function settleUp(balances: Map<string, number>): Payment[] {
+  const debtors: { name: string; amount: number }[] = [];
+  const creditors: { name: string; amount: number }[] = [];
+
+  for (const [name, balance] of balances) {
+    if (balance < 0) debtors.push({ name, amount: -balance });
+    if (balance > 0) creditors.push({ name, amount: balance });
+  }
+
+  const payments: Payment[] = [];
+
+  while (debtors.length > 0 && creditors.length > 0) {
+    // Biggest amounts first. Ties are broken by name so the result is always the same.
+    debtors.sort(byAmountThenName);
+    creditors.sort(byAmountThenName);
+
+    const debtor = debtors[0];
+    const creditor = creditors[0];
+    const amount = Math.min(debtor.amount, creditor.amount);
+
+    payments.push({ from: debtor.name, to: creditor.name, amountCents: amount });
+
+    debtor.amount -= amount;
+    creditor.amount -= amount;
+    if (debtor.amount === 0) debtors.shift();
+    if (creditor.amount === 0) creditors.shift();
+  }
+
+  return payments;
+}
+
+function byAmountThenName(
+  a: { name: string; amount: number },
+  b: { name: string; amount: number },
+): number {
+  if (b.amount !== a.amount) return b.amount - a.amount;
+  return a.name.localeCompare(b.name);
+}
+
+function addTo(balances: Map<string, number>, member: string, cents: number): void {
+  balances.set(member, (balances.get(member) ?? 0) + cents);
+}
+
+function checkExpense(expense: Expense, balances: Map<string, number>): void {
+  if (!Number.isInteger(expense.amountCents) || expense.amountCents <= 0) {
+    throw new Error(`"${expense.description}" must have a positive amount in whole cents`);
+  }
+  if (!balances.has(expense.paidBy)) {
+    throw new Error(`"${expense.paidBy}" is not in this group`);
+  }
+  if (expense.splitAmong.length === 0) {
+    throw new Error(`"${expense.description}" must be split among at least one person`);
+  }
+  if (new Set(expense.splitAmong).size !== expense.splitAmong.length) {
+    throw new Error(`"${expense.description}" lists someone twice`);
+  }
+  for (const person of expense.splitAmong) {
+    if (!balances.has(person)) {
+      throw new Error(`"${person}" is not in this group`);
+    }
+  }
+}
