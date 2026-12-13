@@ -4,13 +4,13 @@
 //   Positive balance = the group owes them money. Negative = they owe the group.
 // Step 2 (settleUp): turn those balances into a short list of payments.
 
-import { splitEvenly } from "./money";
+import { computeShares, type Share, type Split } from "./split";
 
 export interface Expense {
   description: string;
   amountCents: number;
   paidBy: string;
-  splitAmong: string[];
+  split: Split;
 }
 
 export interface Payment {
@@ -27,16 +27,15 @@ export function computeBalances(members: string[], expenses: Expense[]): Map<str
   }
 
   for (const expense of expenses) {
-    checkExpense(expense, balances);
+    const shares = checkExpense(expense, balances);
 
     // The payer fronted the whole amount, so the group owes them that much...
     addTo(balances, expense.paidBy, expense.amountCents);
 
     // ...and everyone who shared it (possibly including the payer) owes their share.
-    const shares = splitEvenly(expense.amountCents, expense.splitAmong.length);
-    expense.splitAmong.forEach((person, i) => {
-      addTo(balances, person, -shares[i]);
-    });
+    for (const share of shares) {
+      addTo(balances, share.person, -share.amountCents);
+    }
   }
 
   return balances;
@@ -95,22 +94,27 @@ function addTo(balances: Map<string, number>, member: string, cents: number): vo
   balances.set(member, (balances.get(member) ?? 0) + cents);
 }
 
-function checkExpense(expense: Expense, balances: Map<string, number>): void {
+/** Checks an expense against the group and returns each person's share. Throws if anything is off. */
+function checkExpense(expense: Expense, balances: Map<string, number>): Share[] {
   if (!Number.isInteger(expense.amountCents) || expense.amountCents <= 0) {
     throw new Error(`"${expense.description}" must have a positive amount in whole cents`);
   }
   if (!balances.has(expense.paidBy)) {
     throw new Error(`"${expense.paidBy}" is not in this group`);
   }
-  if (expense.splitAmong.length === 0) {
-    throw new Error(`"${expense.description}" must be split among at least one person`);
+
+  let shares: Share[];
+  try {
+    shares = computeShares(expense.amountCents, expense.split);
+  } catch (error) {
+    // Say which expense was wrong, then pass the reason along.
+    throw new Error(`"${expense.description}": ${(error as Error).message}`);
   }
-  if (new Set(expense.splitAmong).size !== expense.splitAmong.length) {
-    throw new Error(`"${expense.description}" lists someone twice`);
-  }
-  for (const person of expense.splitAmong) {
-    if (!balances.has(person)) {
-      throw new Error(`"${person}" is not in this group`);
+
+  for (const share of shares) {
+    if (!balances.has(share.person)) {
+      throw new Error(`"${share.person}" is not in this group`);
     }
   }
+  return shares;
 }

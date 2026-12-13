@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { computeBalances, settleUp, type Expense } from "./settle";
+import type { Split } from "./split";
 
+const even = (among: string[]): Split => ({ type: "even", among });
 const sum = (values: Iterable<number>) => [...values].reduce((a, b) => a + b, 0);
 
 describe("computeBalances", () => {
   it("credits the payer and charges everyone who shared", () => {
     const expenses: Expense[] = [
-      { description: "Dinner", amountCents: 3000, paidBy: "Ana", splitAmong: ["Ana", "Ben", "Cal"] },
+      { description: "Dinner", amountCents: 3000, paidBy: "Ana", split: even(["Ana", "Ben", "Cal"]) },
     ];
     const balances = computeBalances(["Ana", "Ben", "Cal"], expenses);
 
@@ -17,8 +19,8 @@ describe("computeBalances", () => {
 
   it("always adds up to zero, even with leftover pennies", () => {
     const expenses: Expense[] = [
-      { description: "Taxi", amountCents: 1000, paidBy: "Ben", splitAmong: ["Ana", "Ben", "Cal"] },
-      { description: "Snacks", amountCents: 777, paidBy: "Cal", splitAmong: ["Ana", "Cal"] },
+      { description: "Taxi", amountCents: 1000, paidBy: "Ben", split: even(["Ana", "Ben", "Cal"]) },
+      { description: "Snacks", amountCents: 777, paidBy: "Cal", split: even(["Ana", "Cal"]) },
     ];
     const balances = computeBalances(["Ana", "Ben", "Cal"], expenses);
 
@@ -29,15 +31,40 @@ describe("computeBalances", () => {
     const members = ["Ana", "Ben"];
     const bad = (expense: Partial<Expense>) => () =>
       computeBalances(members, [
-        { description: "Test", amountCents: 100, paidBy: "Ana", splitAmong: ["Ana", "Ben"], ...expense },
+        { description: "Test", amountCents: 100, paidBy: "Ana", split: even(["Ana", "Ben"]), ...expense },
       ]);
 
     expect(bad({ amountCents: 0 })).toThrow();
     expect(bad({ amountCents: 10.5 })).toThrow();
     expect(bad({ paidBy: "Zoe" })).toThrow();
-    expect(bad({ splitAmong: [] })).toThrow();
-    expect(bad({ splitAmong: ["Ana", "Zoe"] })).toThrow();
-    expect(bad({ splitAmong: ["Ana", "Ana"] })).toThrow();
+    expect(bad({ split: even([]) })).toThrow();
+    expect(bad({ split: even(["Ana", "Zoe"]) })).toThrow();
+    expect(bad({ split: even(["Ana", "Ana"]) })).toThrow();
+    expect(bad({ split: { type: "exact", shares: [{ person: "Ben", amountCents: 99 }] } })).toThrow(
+      '"Test": Shares add up to $0.99 but the expense is $1.00',
+    );
+  });
+
+  it("charges each person their exact share", () => {
+    // Ana paid $20 for lunch: she had $12 of food and Ben had $8.
+    const expenses: Expense[] = [
+      {
+        description: "Lunch",
+        amountCents: 2000,
+        paidBy: "Ana",
+        split: {
+          type: "exact",
+          shares: [
+            { person: "Ana", amountCents: 1200 },
+            { person: "Ben", amountCents: 800 },
+          ],
+        },
+      },
+    ];
+    const balances = computeBalances(["Ana", "Ben"], expenses);
+
+    expect(balances.get("Ana")).toBe(800); // paid 20, owes 12 of it
+    expect(balances.get("Ben")).toBe(-800);
   });
 });
 
@@ -56,9 +83,9 @@ describe("settleUp", () => {
   it("settles a trip so that everyone ends at zero", () => {
     const members = ["Ana", "Ben", "Cal", "Dee"];
     const expenses: Expense[] = [
-      { description: "Hotel", amountCents: 40000, paidBy: "Ana", splitAmong: members },
-      { description: "Gas", amountCents: 6000, paidBy: "Ben", splitAmong: members },
-      { description: "Dinner", amountCents: 9001, paidBy: "Cal", splitAmong: ["Ben", "Cal", "Dee"] },
+      { description: "Hotel", amountCents: 40000, paidBy: "Ana", split: even(members) },
+      { description: "Gas", amountCents: 6000, paidBy: "Ben", split: even(members) },
+      { description: "Dinner", amountCents: 9001, paidBy: "Cal", split: even(["Ben", "Cal", "Dee"]) },
     ];
     const balances = computeBalances(members, expenses);
     const payments = settleUp(balances);
