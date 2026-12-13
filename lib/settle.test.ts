@@ -8,7 +8,12 @@ const sum = (values: Iterable<number>) => [...values].reduce((a, b) => a + b, 0)
 describe("computeBalances", () => {
   it("credits the payer and charges everyone who shared", () => {
     const expenses: Expense[] = [
-      { description: "Dinner", amountCents: 3000, paidBy: "Ana", split: even(["Ana", "Ben", "Cal"]) },
+      {
+        description: "Dinner",
+        amountCents: 3000,
+        paidBy: "Ana",
+        split: even(["Ana", "Ben", "Cal"]),
+      },
     ];
     const balances = computeBalances(["Ana", "Ben", "Cal"], expenses);
 
@@ -31,7 +36,13 @@ describe("computeBalances", () => {
     const members = ["Ana", "Ben"];
     const bad = (expense: Partial<Expense>) => () =>
       computeBalances(members, [
-        { description: "Test", amountCents: 100, paidBy: "Ana", split: even(["Ana", "Ben"]), ...expense },
+        {
+          description: "Test",
+          amountCents: 100,
+          paidBy: "Ana",
+          split: even(["Ana", "Ben"]),
+          ...expense,
+        },
       ]);
 
     expect(bad({ amountCents: 0 })).toThrow();
@@ -70,13 +81,20 @@ describe("computeBalances", () => {
 
 describe("settleUp", () => {
   it("needs no payments when everyone is even", () => {
-    const balances = new Map([["Ana", 0], ["Ben", 0]]);
+    const balances = new Map([
+      ["Ana", 0],
+      ["Ben", 0],
+    ]);
     expect(settleUp(balances)).toEqual([]);
   });
 
   it("collapses a chain of debts into one payment", () => {
     // Ana owes Ben $10 and Ben owes Cal $10, so Ana can pay Cal directly.
-    const balances = new Map([["Ana", -1000], ["Ben", 0], ["Cal", 1000]]);
+    const balances = new Map([
+      ["Ana", -1000],
+      ["Ben", 0],
+      ["Cal", 1000],
+    ]);
     expect(settleUp(balances)).toEqual([{ from: "Ana", to: "Cal", amountCents: 1000 }]);
   });
 
@@ -85,7 +103,12 @@ describe("settleUp", () => {
     const expenses: Expense[] = [
       { description: "Hotel", amountCents: 40000, paidBy: "Ana", split: even(members) },
       { description: "Gas", amountCents: 6000, paidBy: "Ben", split: even(members) },
-      { description: "Dinner", amountCents: 9001, paidBy: "Cal", split: even(["Ben", "Cal", "Dee"]) },
+      {
+        description: "Dinner",
+        amountCents: 9001,
+        paidBy: "Cal",
+        split: even(["Ben", "Cal", "Dee"]),
+      },
     ];
     const balances = computeBalances(members, expenses);
     const payments = settleUp(balances);
@@ -106,7 +129,11 @@ describe("settleUp", () => {
   });
 
   it("gives the same answer every time (ties broken by name)", () => {
-    const balances = new Map([["Ben", -500], ["Ana", -500], ["Cal", 1000]]);
+    const balances = new Map([
+      ["Ben", -500],
+      ["Ana", -500],
+      ["Cal", 1000],
+    ]);
     expect(settleUp(balances)).toEqual([
       { from: "Ana", to: "Cal", amountCents: 500 },
       { from: "Ben", to: "Cal", amountCents: 500 },
@@ -114,7 +141,10 @@ describe("settleUp", () => {
   });
 
   it("does not change the balances it was given", () => {
-    const balances = new Map([["Ana", -1000], ["Cal", 1000]]);
+    const balances = new Map([
+      ["Ana", -1000],
+      ["Cal", 1000],
+    ]);
     settleUp(balances);
     expect(balances.get("Ana")).toBe(-1000);
   });

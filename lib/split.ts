@@ -16,9 +16,7 @@ export interface Share {
  * The ways an expense can be split. The `type` field tells them apart, so
  * TypeScript knows that a split with type "exact" has `shares`, not `among`.
  */
-export type Split =
-  | { type: "even"; among: string[] }
-  | { type: "exact"; shares: Share[] };
+export type Split = { type: "even"; among: string[] } | { type: "exact"; shares: Share[] };
 
 /** Works out each person's share of `totalCents`. The shares always add up to the total. */
 export function computeShares(totalCents: number, split: Split): Share[] {
