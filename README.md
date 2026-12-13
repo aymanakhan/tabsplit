@@ -10,12 +10,20 @@ out the fewest payments needed to settle up.
 - [x] Exact money math in whole cents (no floating-point rounding errors)
 - [x] Even splits where leftover pennies are handed out fairly, so totals always match
 - [x] Settle-up algorithm that turns a pile of expenses into a short list of payments
+- [x] Exact-amount splits ("I had $12 of the $20 lunch"), checked to add up to the total
 - [ ] Groups, members and expenses in a web app
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
-- [ ] Uneven splits (by amount, percentage or shares)
+- [ ] Splits by percentage or shares
 
 ## How it works
+
+### Splits
+
+Each expense says how it's split: evenly among a list of people, or by an exact amount for each
+person. Either way, it is turned into the same thing, a list of each person's share in cents, so the
+rest of the code doesn't care which kind of split was used. Exact amounts must add up to the total,
+or the expense is rejected.
 
 ### Balances
 
@@ -51,6 +59,7 @@ npm run dev     # start the app at http://localhost:3000
 
 ```
 lib/money.ts     cents parsing, formatting and even splits
+lib/split.ts     split types (even, exact) and each person's share
 lib/settle.ts    balances and the settle-up algorithm
 lib/*.test.ts    tests
 app/             the Next.js web app
