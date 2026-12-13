@@ -43,7 +43,7 @@ Finding the true minimum number of payments is NP-hard, so the greedy approach i
 ## Tech stack
 
 - TypeScript, Next.js (App Router), React, Tailwind CSS
-- Vitest for tests
+- Vitest for tests, Prettier for formatting
 
 ## Run it locally
 
@@ -52,6 +52,7 @@ Requires Node.js 20 or newer.
 ```bash
 npm install
 npm test        # run the test suite
+npm run format  # format the code with Prettier
 npm run dev     # start the app at http://localhost:3000
 ```
 
@@ -64,3 +65,7 @@ lib/settle.ts    balances and the settle-up algorithm
 lib/*.test.ts    tests
 app/             the Next.js web app
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
