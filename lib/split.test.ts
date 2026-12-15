@@ -66,11 +66,79 @@ describe("computeShares: exact", () => {
   });
 });
 
+describe("computeShares: percent", () => {
+  it("splits by percentage", () => {
+    const percents = [
+      { person: "Ana", weight: 60 },
+      { person: "Ben", weight: 40 },
+    ];
+    expect(computeShares(2000, { type: "percent", percents })).toEqual([
+      { person: "Ana", amountCents: 1200 },
+      { person: "Ben", amountCents: 800 },
+    ]);
+  });
+
+  it("keeps the total exact when percentages don't divide evenly", () => {
+    // 33/33/34% of 10 cents is 3.3, 3.3 and 3.4 cents. Rounded down that's 3 + 3 + 3 = 9,
+    // so one penny is left, and it goes to Cal, whose share lost the most (0.4) to rounding.
+    const percents = [
+      { person: "Ana", weight: 33 },
+      { person: "Ben", weight: 33 },
+      { person: "Cal", weight: 34 },
+    ];
+    expect(computeShares(10, { type: "percent", percents })).toEqual([
+      { person: "Ana", amountCents: 3 },
+      { person: "Ben", amountCents: 3 },
+      { person: "Cal", amountCents: 4 },
+    ]);
+  });
+
+  it("rejects percentages that don't add up to 100", () => {
+    const percents = [
+      { person: "Ana", weight: 50 },
+      { person: "Ben", weight: 40 },
+    ];
+    expect(() => computeShares(2000, { type: "percent", percents })).toThrow(
+      "Percentages add up to 90% but must add up to 100%",
+    );
+  });
+});
+
+describe("computeShares: shares", () => {
+  it("splits by number of shares", () => {
+    // Ana and Ben shared a room for 2 nights, Cal stayed 1 night.
+    const weights = [
+      { person: "Ana", weight: 2 },
+      { person: "Ben", weight: 2 },
+      { person: "Cal", weight: 1 },
+    ];
+    expect(computeShares(25000, { type: "shares", weights })).toEqual([
+      { person: "Ana", amountCents: 10000 },
+      { person: "Ben", amountCents: 10000 },
+      { person: "Cal", amountCents: 5000 },
+    ]);
+  });
+
+  it("rejects shares that are all zero, negative or fractional", () => {
+    const split = (weight: number) =>
+      computeShares(1000, { type: "shares", weights: [{ person: "Ana", weight }] });
+    expect(() => split(0)).toThrow();
+    expect(() => split(-1)).toThrow();
+    expect(() => split(1.5)).toThrow();
+  });
+});
+
 describe("computeShares: people", () => {
   it("rejects an empty list or the same person twice, for every split type", () => {
     expect(() => computeShares(100, { type: "even", among: [] })).toThrow();
     expect(() => computeShares(100, { type: "even", among: ["Ana", "Ana"] })).toThrow();
     expect(() => computeShares(0, { type: "exact", shares: [] })).toThrow();
+    expect(() => computeShares(100, { type: "shares", weights: [] })).toThrow();
+    const twice = [
+      { person: "Ana", weight: 50 },
+      { person: "Ana", weight: 50 },
+    ];
+    expect(() => computeShares(100, { type: "percent", percents: twice })).toThrow();
     expect(() =>
       computeShares(100, {
         type: "exact",
