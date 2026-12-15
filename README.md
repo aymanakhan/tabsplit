@@ -11,19 +11,24 @@ out the fewest payments needed to settle up.
 - [x] Even splits where leftover pennies are handed out fairly, so totals always match
 - [x] Settle-up algorithm that turns a pile of expenses into a short list of payments
 - [x] Exact-amount splits ("I had $12 of the $20 lunch"), checked to add up to the total
+- [x] Splits by percentage (60/40) or by shares (2 nights vs 1 night), with pennies rounded fairly
 - [ ] Groups, members and expenses in a web app
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
-- [ ] Splits by percentage or shares
 
 ## How it works
 
 ### Splits
 
-Each expense says how it's split: evenly among a list of people, or by an exact amount for each
-person. Either way, it is turned into the same thing, a list of each person's share in cents, so the
+Each expense says how it's split: evenly, by an exact amount for each person, by percentage, or by
+shares. Every kind is turned into the same thing, a list of each person's share in cents, so the
 rest of the code doesn't care which kind of split was used. Exact amounts must add up to the total,
-or the expense is rejected.
+and percentages must add up to 100, or the expense is rejected.
+
+Percentages and shares rarely divide into whole cents. tabsplit uses the
+[largest remainder method](https://en.wikipedia.org/wiki/Largest_remainder_method): everyone's
+share is rounded down, then the leftover pennies go one each to the people who lost the most in
+rounding. The shares always add up to exactly the total.
 
 ### Balances
 
@@ -59,8 +64,8 @@ npm run dev     # start the app at http://localhost:3000
 ## Project structure
 
 ```
-lib/money.ts     cents parsing, formatting and even splits
-lib/split.ts     split types (even, exact) and each person's share
+lib/money.ts     cents parsing, formatting, even and weighted splits
+lib/split.ts     split types (even, exact, percent, shares) and each person's share
 lib/settle.ts    balances and the settle-up algorithm
 lib/*.test.ts    tests
 app/             the Next.js web app
