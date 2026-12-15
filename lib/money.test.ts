@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, splitEvenly, toCents } from "./money";
+import { formatCents, splitByWeights, splitEvenly, toCents } from "./money";
 
 describe("toCents", () => {
   it("handles whole dollars, one decimal and two decimals", () => {
@@ -45,5 +45,49 @@ describe("splitEvenly", () => {
   it("rejects bad input", () => {
     expect(() => splitEvenly(1000, 0)).toThrow();
     expect(() => splitEvenly(10.5, 2)).toThrow();
+  });
+});
+
+describe("splitByWeights", () => {
+  it("splits in proportion to the weights", () => {
+    expect(splitByWeights(3000, [2, 1])).toEqual([2000, 1000]);
+    expect(splitByWeights(2000, [60, 40])).toEqual([1200, 800]);
+  });
+
+  it("gives leftover pennies to the largest remainders, not just the first people", () => {
+    // $1.01 by [2, 1]: exact shares are 67.33 and 33.67 cents. The second person lost more
+    // to rounding down (0.67 vs 0.33), so they get the leftover penny.
+    expect(splitByWeights(101, [2, 1])).toEqual([67, 34]);
+  });
+
+  it("breaks ties in favor of whoever comes first", () => {
+    expect(splitByWeights(1000, [1, 1, 1])).toEqual([334, 333, 333]);
+  });
+
+  it("gives nothing to a weight of zero", () => {
+    expect(splitByWeights(1000, [0, 1, 2])).toEqual([0, 333, 667]);
+  });
+
+  it("always adds up to exactly the total", () => {
+    const weightLists = [
+      [1, 1, 1],
+      [3, 7],
+      [33, 33, 34],
+      [1, 2, 3, 4, 5],
+      [97, 2, 1],
+    ];
+    for (const total of [0, 1, 99, 1000, 12345, 99999]) {
+      for (const weights of weightLists) {
+        const shares = splitByWeights(total, weights);
+        expect(shares.reduce((sum, s) => sum + s, 0)).toBe(total);
+      }
+    }
+  });
+
+  it("rejects bad weights", () => {
+    expect(() => splitByWeights(1000, [])).toThrow();
+    expect(() => splitByWeights(1000, [0, 0])).toThrow();
+    expect(() => splitByWeights(1000, [1, -1])).toThrow();
+    expect(() => splitByWeights(1000, [1.5, 1])).toThrow();
   });
 });

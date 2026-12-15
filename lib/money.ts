@@ -51,3 +51,41 @@ export function splitEvenly(totalCents: number, count: number): number[] {
   }
   return shares;
 }
+
+/**
+ * Splits a total in proportion to whole-number weights, so the shares add up to exactly the total.
+ * $10.00 by weights [2, 1] -> [667, 333]. Percentages are weights too: [60, 40].
+ *
+ * Uses the largest remainder method: everyone gets their exact share rounded down, then the
+ * leftover pennies go one each to the people whose share lost the most in rounding.
+ */
+export function splitByWeights(totalCents: number, weights: number[]): number[] {
+  if (!Number.isInteger(totalCents) || totalCents < 0) {
+    throw new Error("Total must be a whole, non-negative number of cents");
+  }
+  if (weights.some((weight) => !Number.isInteger(weight) || weight < 0)) {
+    throw new Error("Weights must be whole, non-negative numbers");
+  }
+  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+  if (weightSum === 0) {
+    throw new Error("At least one weight must be more than zero");
+  }
+
+  // Each exact share is totalCents * weight / weightSum. Using whole-number division with a
+  // remainder keeps the math exact: no floating-point fractions are ever created.
+  const parts = weights.map((weight, index) => {
+    const remainder = (totalCents * weight) % weightSum;
+    return { index, remainder, cents: (totalCents * weight - remainder) / weightSum };
+  });
+
+  const roundedTotal = parts.reduce((sum, part) => sum + part.cents, 0);
+  const leftoverPennies = totalCents - roundedTotal;
+
+  // Biggest remainder first. Ties go to whoever comes first, so the result is always the same.
+  const byRemainder = [...parts].sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+  for (let i = 0; i < leftoverPennies; i++) {
+    byRemainder[i].cents += 1;
+  }
+
+  return parts.map((part) => part.cents);
+}
