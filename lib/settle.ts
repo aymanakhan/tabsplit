@@ -6,6 +6,10 @@
 
 import { computeShares, type Share, type Split } from "./split";
 
+/**
+ * People are plain strings here, so this code works with names (as in the tests) or with
+ * member ids (as a Group uses, see group.ts). It only needs each person to have one unique key.
+ */
 export interface Expense {
   description: string;
   amountCents: number;
