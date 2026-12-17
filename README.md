@@ -12,6 +12,7 @@ out the fewest payments needed to settle up.
 - [x] Settle-up algorithm that turns a pile of expenses into a short list of payments
 - [x] Exact-amount splits ("I had $12 of the $20 lunch"), checked to add up to the total
 - [x] Splits by percentage (60/40) or by shares (2 nights vs 1 night), with pennies rounded fairly
+- [x] Groups whose members have stable ids, so renaming someone never breaks their expenses
 - [ ] Groups, members and expenses in a web app
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
@@ -29,6 +30,14 @@ Percentages and shares rarely divide into whole cents. tabsplit uses the
 [largest remainder method](https://en.wikipedia.org/wiki/Largest_remainder_method): everyone's
 share is rounded down, then the leftover pennies go one each to the people who lost the most in
 rounding. The shares always add up to exactly the total.
+
+### Groups
+
+A group holds its members and expenses. Each member gets a random id when they join, and
+expenses point at that id rather than at a name, so a rename can't break anything. Names must be
+unique within a group (ignoring case) so people can tell members apart, and a member can only be
+removed if no expense mentions them. Every change returns a new group instead of editing the old
+one, which keeps the code easy to test and fits how React tracks state.
 
 ### Balances
 
@@ -67,6 +76,7 @@ npm run dev     # start the app at http://localhost:3000
 lib/money.ts     cents parsing, formatting, even and weighted splits
 lib/split.ts     split types (even, exact, percent, shares) and each person's share
 lib/settle.ts    balances and the settle-up algorithm
+lib/group.ts     groups and members with ids
 lib/*.test.ts    tests
 app/             the Next.js web app
 ```
