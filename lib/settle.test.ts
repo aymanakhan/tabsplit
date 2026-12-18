@@ -32,6 +32,54 @@ describe("computeBalances", () => {
     expect(sum(balances.values())).toBe(0);
   });
 
+  it("adds up to zero with every kind of split, even with awkward amounts", () => {
+    const members = ["Ana", "Ben", "Cal"];
+    const expenses: Expense[] = [
+      { description: "Taxi", amountCents: 1001, paidBy: "Ana", split: even(members) },
+      {
+        description: "Lunch",
+        amountCents: 2399,
+        paidBy: "Ben",
+        split: {
+          type: "exact",
+          shares: [
+            { person: "Ana", amountCents: 1200 },
+            { person: "Cal", amountCents: 1199 },
+          ],
+        },
+      },
+      {
+        description: "Rent",
+        amountCents: 133337,
+        paidBy: "Cal",
+        split: {
+          type: "percent",
+          percents: [
+            { person: "Ana", weight: 33 },
+            { person: "Ben", weight: 33 },
+            { person: "Cal", weight: 34 },
+          ],
+        },
+      },
+      {
+        description: "Cabin",
+        amountCents: 25001,
+        paidBy: "Ana",
+        split: {
+          type: "shares",
+          weights: [
+            { person: "Ana", weight: 2 },
+            { person: "Ben", weight: 2 },
+            { person: "Cal", weight: 1 },
+          ],
+        },
+      },
+    ];
+    const balances = computeBalances(members, expenses);
+
+    expect(sum(balances.values())).toBe(0);
+  });
+
   it("rejects expenses that don't make sense", () => {
     const members = ["Ana", "Ben"];
     const bad = (expense: Partial<Expense>) => () =>
@@ -47,6 +95,7 @@ describe("computeBalances", () => {
 
     expect(bad({ amountCents: 0 })).toThrow();
     expect(bad({ amountCents: 10.5 })).toThrow();
+    expect(bad({ amountCents: -100 })).toThrow();
     expect(bad({ paidBy: "Zoe" })).toThrow();
     expect(bad({ split: even([]) })).toThrow();
     expect(bad({ split: even(["Ana", "Zoe"]) })).toThrow();
