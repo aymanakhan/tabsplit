@@ -1,13 +1,15 @@
 # tabsplit
 
 Split shared costs with roommates or on a trip. Everyone logs what they paid, and tabsplit works
-out the fewest payments needed to settle up.
+out a short list of payments that settles everyone up: never more than one fewer than the number
+of people.
 
 > **Status:** in progress. The settle-up engine is built and tested; the web app is next.
 
 ## Features
 
-- [x] Exact money math in whole cents (no floating-point rounding errors)
+- [x] Exact money math in whole cents (no floating-point rounding errors), refusing amounts too
+      large to store exactly instead of silently rounding them
 - [x] Even splits where leftover pennies are handed out fairly, so totals always match
 - [x] Settle-up algorithm that turns a pile of expenses into a short list of payments
 - [x] Exact-amount splits ("I had $12 of the $20 lunch"), checked to add up to the total
@@ -65,8 +67,10 @@ Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm test        # run the test suite
-npm run format  # format the code with Prettier
+npm test           # run the test suite
+npm run typecheck  # check types without running anything
+npm run lint       # look for likely mistakes with ESLint
+npm run format     # format the code with Prettier
 npm run dev     # start the app at http://localhost:3000
 ```
 
