@@ -4,7 +4,7 @@
 // share in cents. Every split type ends up as the same thing (a list of shares),
 // so the balance code never needs to know which kind of split was used.
 
-import { formatCents, splitByWeights, splitEvenly } from "./money";
+import { formatCents, isWholeCents, splitByWeights, splitEvenly } from "./money";
 
 /** One person's part of an expense. */
 export interface Share {
@@ -39,7 +39,7 @@ export function computeShares(totalCents: number, split: Split): Share[] {
     case "exact": {
       checkPeople(split.shares.map((share) => share.person));
       for (const share of split.shares) {
-        if (!Number.isInteger(share.amountCents) || share.amountCents < 0) {
+        if (!isWholeCents(share.amountCents)) {
           throw new Error(`${share.person}'s share must be a whole, non-negative number of cents`);
         }
       }

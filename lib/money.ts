@@ -3,6 +3,14 @@
 // All money in tabsplit is stored as a whole number of CENTS, never as a decimal
 // number of dollars. Computers store decimals like 0.1 approximately, so
 // 0.1 + 0.2 === 0.30000000000000004 in JavaScript. With cents, 10 + 20 === 30 exactly.
+//
+// Whole numbers are only exact up to Number.MAX_SAFE_INTEGER (about $90 trillion in cents).
+// Past that, numbers get rounded, so every function here refuses amounts that big.
+
+/** True if `value` is a whole, non-negative number of cents that can be stored exactly. */
+export function isWholeCents(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
+}
 
 /** Turns a dollar string typed by a user ("12", "12.5", "12.50") into cents (1250). */
 export function toCents(dollars: string): number {
@@ -18,7 +26,11 @@ export function toCents(dollars: string): number {
   // "5" -> 50 cents, "05" -> 5 cents, no decimal part -> 0 cents.
   const centsPart = match[2] === undefined ? 0 : Number(match[2].padEnd(2, "0"));
 
-  return wholeDollars * 100 + centsPart;
+  const cents = wholeDollars * 100 + centsPart;
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error(`"${dollars}" is too large an amount`);
+  }
+  return cents;
 }
 
 /** Turns cents back into a dollar string for display: 1250 -> "$12.50", -300 -> "-$3.00". */
@@ -35,7 +47,7 @@ export function formatCents(cents: number): string {
  * $10.00 among 3 people -> [334, 333, 333]: the leftover pennies go to the first people.
  */
 export function splitEvenly(totalCents: number, count: number): number[] {
-  if (!Number.isInteger(totalCents) || totalCents < 0) {
+  if (!isWholeCents(totalCents)) {
     throw new Error("Total must be a whole, non-negative number of cents");
   }
   if (!Number.isInteger(count) || count < 1) {
@@ -60,15 +72,20 @@ export function splitEvenly(totalCents: number, count: number): number[] {
  * leftover pennies go one each to the people whose share lost the most in rounding.
  */
 export function splitByWeights(totalCents: number, weights: number[]): number[] {
-  if (!Number.isInteger(totalCents) || totalCents < 0) {
+  if (!isWholeCents(totalCents)) {
     throw new Error("Total must be a whole, non-negative number of cents");
   }
-  if (weights.some((weight) => !Number.isInteger(weight) || weight < 0)) {
+  if (!weights.every((weight) => Number.isSafeInteger(weight) && weight >= 0)) {
     throw new Error("Weights must be whole, non-negative numbers");
   }
   const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
   if (weightSum === 0) {
     throw new Error("At least one weight must be more than zero");
+  }
+  // totalCents * weight is never bigger than totalCents * weightSum, so this one check
+  // makes sure every multiplication below stays exact.
+  if (!Number.isSafeInteger(totalCents * weightSum)) {
+    throw new Error("Amount and weights are too large to split exactly");
   }
 
   // Each exact share is totalCents * weight / weightSum. Using whole-number division with a

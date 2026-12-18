@@ -4,6 +4,7 @@
 //   Positive balance = the group owes them money. Negative = they owe the group.
 // Step 2 (settleUp): turn those balances into a short list of payments.
 
+import { isWholeCents } from "./money";
 import { computeShares, type Share, type Split } from "./split";
 
 /**
@@ -100,7 +101,7 @@ function addTo(balances: Map<string, number>, member: string, cents: number): vo
 
 /** Checks an expense against the group and returns each person's share. Throws if anything is off. */
 function checkExpense(expense: Expense, balances: Map<string, number>): Share[] {
-  if (!Number.isInteger(expense.amountCents) || expense.amountCents <= 0) {
+  if (!isWholeCents(expense.amountCents) || expense.amountCents === 0) {
     throw new Error(`"${expense.description}" must have a positive amount in whole cents`);
   }
   if (!balances.has(expense.paidBy)) {

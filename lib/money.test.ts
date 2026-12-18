@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, splitByWeights, splitEvenly, toCents } from "./money";
+import { formatCents, isWholeCents, splitByWeights, splitEvenly, toCents } from "./money";
+
+describe("isWholeCents", () => {
+  it("accepts whole, non-negative amounts that can be stored exactly", () => {
+    expect(isWholeCents(0)).toBe(true);
+    expect(isWholeCents(1250)).toBe(true);
+    expect(isWholeCents(Number.MAX_SAFE_INTEGER)).toBe(true);
+  });
+
+  it("rejects negative, fractional and too-large amounts", () => {
+    expect(isWholeCents(-1)).toBe(false);
+    expect(isWholeCents(10.5)).toBe(false);
+    expect(isWholeCents(Number.MAX_SAFE_INTEGER + 1)).toBe(false);
+    expect(isWholeCents(Number.NaN)).toBe(false);
+  });
+});
 
 describe("toCents", () => {
   it("handles whole dollars, one decimal and two decimals", () => {
@@ -19,6 +34,12 @@ describe("toCents", () => {
     expect(() => toCents("-5")).toThrow();
     expect(() => toCents("1.234")).toThrow();
     expect(() => toCents("")).toThrow();
+  });
+
+  it("rejects amounts too large to store exactly instead of rounding them", () => {
+    // As cents this would be 9007199254740993, one more than JavaScript can hold exactly.
+    expect(() => toCents("90071992547409.93")).toThrow("too large");
+    expect(toCents("90071992547409.91")).toBe(Number.MAX_SAFE_INTEGER);
   });
 });
 
@@ -89,5 +110,9 @@ describe("splitByWeights", () => {
     expect(() => splitByWeights(1000, [0, 0])).toThrow();
     expect(() => splitByWeights(1000, [1, -1])).toThrow();
     expect(() => splitByWeights(1000, [1.5, 1])).toThrow();
+  });
+
+  it("refuses to split when the math would stop being exact", () => {
+    expect(() => splitByWeights(Number.MAX_SAFE_INTEGER, [1, 1])).toThrow("too large");
   });
 });
