@@ -79,3 +79,20 @@ function checkPeople(people: string[]): void {
     throw new Error("An expense can't list the same person twice");
   }
 }
+
+/**
+ * A short description of a split for showing on screen, like "Evenly: Ana, Ben".
+ * `nameOf` turns whatever identifies a person (a name or a member id) into the name to show.
+ */
+export function describeSplit(split: Split, nameOf: (person: string) => string): string {
+  switch (split.type) {
+    case "even":
+      return `Evenly: ${split.among.map(nameOf).join(", ")}`;
+    case "exact":
+      return `By amount: ${split.shares.map((s) => `${nameOf(s.person)} ${formatCents(s.amountCents)}`).join(", ")}`;
+    case "percent":
+      return `By percent: ${split.percents.map((p) => `${nameOf(p.person)} ${p.weight}%`).join(", ")}`;
+    case "shares":
+      return `By shares: ${split.weights.map((w) => `${nameOf(w.person)} ${w.weight}`).join(", ")}`;
+  }
+}

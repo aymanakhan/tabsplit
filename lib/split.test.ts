@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeShares } from "./split";
+import { computeShares, describeSplit } from "./split";
 
 describe("computeShares: even", () => {
   it("splits evenly and keeps the leftover pennies", () => {
@@ -148,5 +148,49 @@ describe("computeShares: people", () => {
         ],
       }),
     ).toThrow();
+  });
+});
+
+describe("describeSplit", () => {
+  const nameOf = (id: string) => ({ a: "Ana", b: "Ben" })[id] ?? id;
+
+  it("describes every kind of split using people's names", () => {
+    expect(describeSplit({ type: "even", among: ["a", "b"] }, nameOf)).toBe("Evenly: Ana, Ben");
+    expect(
+      describeSplit(
+        {
+          type: "exact",
+          shares: [
+            { person: "a", amountCents: 1200 },
+            { person: "b", amountCents: 800 },
+          ],
+        },
+        nameOf,
+      ),
+    ).toBe("By amount: Ana $12.00, Ben $8.00");
+    expect(
+      describeSplit(
+        {
+          type: "percent",
+          percents: [
+            { person: "a", weight: 60 },
+            { person: "b", weight: 40 },
+          ],
+        },
+        nameOf,
+      ),
+    ).toBe("By percent: Ana 60%, Ben 40%");
+    expect(
+      describeSplit(
+        {
+          type: "shares",
+          weights: [
+            { person: "a", weight: 2 },
+            { person: "b", weight: 1 },
+          ],
+        },
+        nameOf,
+      ),
+    ).toBe("By shares: Ana 2, Ben 1");
   });
 });
