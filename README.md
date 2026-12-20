@@ -4,7 +4,8 @@ Split shared costs with roommates or on a trip. Everyone logs what they paid, an
 out a short list of payments that settles everyone up: never more than one fewer than the number
 of people.
 
-> **Status:** in progress. The settle-up engine is built and tested; the web app is next.
+> **Status:** in progress. The settle-up engine is built and tested, and the web app has started:
+> the home page shows a sample group's expenses and balances.
 
 ## Features
 
@@ -15,7 +16,8 @@ of people.
 - [x] Exact-amount splits ("I had $12 of the $20 lunch"), checked to add up to the total
 - [x] Splits by percentage (60/40) or by shares (2 nights vs 1 night), with pennies rounded fairly
 - [x] Groups whose members have stable ids, so renaming someone never breaks their expenses
-- [ ] Groups, members and expenses in a web app
+- [x] Home page showing a sample group's expenses and each member's balance
+- [ ] Adding expenses and settling up in the web app
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
 
@@ -81,8 +83,10 @@ lib/money.ts     cents parsing, formatting, even and weighted splits
 lib/split.ts     split types (even, exact, percent, shares) and each person's share
 lib/settle.ts    balances and the settle-up algorithm
 lib/group.ts     groups and members with ids
+lib/sample.ts    the sample group shown on the home page
 lib/*.test.ts    tests
-app/             the Next.js web app
+app/             the Next.js pages
+components/      React components (ExpenseList, BalanceList)
 ```
 
 ## License
