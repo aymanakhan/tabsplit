@@ -6,14 +6,16 @@ import { formatCents } from "@/lib/money";
 import { AddExpenseForm } from "./AddExpenseForm";
 import { BalanceList } from "./BalanceList";
 import { ExpenseList } from "./ExpenseList";
+import { Section } from "./Section";
+import { SettleUpList } from "./SettleUpList";
 
 /**
- * One group's page: its expenses, balances and the form for adding more. The group is kept in
+ * One group's page: who pays whom, balances, expenses and the form for adding more. The group is kept in
  * state, and everything else is worked out from it, so adding an expense updates it all.
  */
 export function GroupView({ initialGroup }: { initialGroup: Group }) {
   const [group, setGroup] = useState(initialGroup);
-  const { balances } = settleGroup(group);
+  const { balances, payments } = settleGroup(group);
   const total = group.expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
 
   return (
@@ -31,29 +33,26 @@ export function GroupView({ initialGroup }: { initialGroup: Group }) {
         </p>
       </header>
 
+      {/* On phones: one column, results first. From the md width up: results on the right. */}
       <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="expenses-heading">
-          <h2 id="expenses-heading" className="mb-3 text-lg font-semibold">
-            Expenses
-          </h2>
-          <ExpenseList group={group} />
-        </section>
-        <div className="space-y-8">
-          <section aria-labelledby="balances-heading">
-            <h2 id="balances-heading" className="mb-3 text-lg font-semibold">
-              Balances
-            </h2>
+        <div className="space-y-8 md:order-2">
+          <Section title="Settle up">
+            <SettleUpList group={group} payments={payments} />
+          </Section>
+          <Section title="Balances">
             <BalanceList group={group} balances={balances} />
-          </section>
-          <section aria-labelledby="add-heading">
-            <h2 id="add-heading" className="mb-3 text-lg font-semibold">
-              Add an expense
-            </h2>
+          </Section>
+        </div>
+        <div className="space-y-8">
+          <Section title="Expenses">
+            <ExpenseList group={group} />
+          </Section>
+          <Section title="Add an expense">
             <AddExpenseForm
               members={group.members}
               onAdd={(expense) => setGroup(addExpense(group, expense))}
             />
-          </section>
+          </Section>
         </div>
       </div>
     </>
