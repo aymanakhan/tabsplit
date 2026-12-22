@@ -5,7 +5,8 @@ out a short list of payments that settles everyone up: never more than one fewer
 of people.
 
 > **Status:** in progress. The settle-up engine is built and tested, and the web app has started:
-> the home page shows a sample group's expenses and balances.
+> the home page shows a sample group, and you can add expenses to it and watch the balances change.
+> Nothing is saved yet, so added expenses disappear on refresh.
 
 ## Features
 
@@ -17,7 +18,9 @@ of people.
 - [x] Splits by percentage (60/40) or by shares (2 nights vs 1 night), with pennies rounded fairly
 - [x] Groups whose members have stable ids, so renaming someone never breaks their expenses
 - [x] Home page showing a sample group's expenses and each member's balance
-- [ ] Adding expenses and settling up in the web app
+- [x] Form for adding an evenly split expense, with clear messages when something's wrong
+- [ ] Choosing the other kinds of split in the form
+- [ ] Settle-up payments in the web app
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
 
@@ -43,6 +46,13 @@ unique within a group (ignoring case) so people can tell members apart, and a me
 removed if no expense mentions them. Every change returns a new group instead of editing the old
 one, which keeps the code easy to test and fits how React tracks state.
 
+### Adding an expense
+
+The form keeps what you type in React state. When you submit it, `readExpense` in
+`lib/expenseForm.ts` turns the text into an expense or explains what's wrong, and the form shows
+that message without losing what you typed. The group itself is also state, and balances are
+recalculated from its expenses every time it changes, so the two can never disagree.
+
 ### Balances
 
 Every expense adds the full amount to the payer's balance and subtracts each person's share from
@@ -61,11 +71,11 @@ Finding the true minimum number of payments is NP-hard, so the greedy approach i
 ## Tech stack
 
 - TypeScript, Next.js (App Router), React, Tailwind CSS
-- Vitest for tests, Prettier for formatting
+- Vitest and Testing Library for tests, Prettier for formatting
 
 ## Run it locally
 
-Requires Node.js 20 or newer.
+Requires Node.js 24.15 or newer.
 
 ```bash
 npm install
@@ -79,14 +89,15 @@ npm run dev     # start the app at http://localhost:3000
 ## Project structure
 
 ```
-lib/money.ts     cents parsing, formatting, even and weighted splits
-lib/split.ts     split types (even, exact, percent, shares) and each person's share
-lib/settle.ts    balances and the settle-up algorithm
-lib/group.ts     groups and members with ids
-lib/sample.ts    the sample group shown on the home page
-lib/*.test.ts    tests
-app/             the Next.js pages
-components/      React components (ExpenseList, BalanceList)
+lib/money.ts        cents parsing, formatting, even and weighted splits
+lib/split.ts        split types (even, exact, percent, shares) and each person's share
+lib/settle.ts       balances and the settle-up algorithm
+lib/group.ts        groups and members with ids
+lib/expenseForm.ts  turns the form's text into an expense
+lib/sample.ts       the sample group shown on the home page
+lib/*.test.ts       tests
+app/                the Next.js pages
+components/         React components (GroupView, AddExpenseForm, ExpenseList, BalanceList)
 ```
 
 ## License
