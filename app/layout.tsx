@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "tabsplit",
-  description: "Split shared costs and settle up with the fewest hassle-free payments.",
+  description: "Split shared costs and settle up with a short list of payments.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
