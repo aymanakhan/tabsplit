@@ -5,8 +5,8 @@ out a short list of payments that settles everyone up: never more than one fewer
 of people.
 
 > **Status:** in progress. The settle-up engine is built and tested, and the web app has started:
-> the home page shows a sample group, and you can add expenses to it and watch the balances change.
-> Nothing is saved yet, so added expenses disappear on refresh.
+> the home page shows a sample group, and you can add expenses to it and watch the balances and
+> settle-up payments change. Nothing is saved yet, so added expenses disappear on refresh.
 
 ## Features
 
@@ -19,8 +19,9 @@ of people.
 - [x] Groups whose members have stable ids, so renaming someone never breaks their expenses
 - [x] Home page showing a sample group's expenses and each member's balance
 - [x] Form for adding an evenly split expense, with clear messages when something's wrong
+- [x] Settle-up panel showing who pays whom, updated as expenses are added
+- [x] Layout that works on phones, with the settle-up payments first
 - [ ] Choosing the other kinds of split in the form
-- [ ] Settle-up payments in the web app
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
 
@@ -50,8 +51,8 @@ one, which keeps the code easy to test and fits how React tracks state.
 
 The form keeps what you type in React state. When you submit it, `readExpense` in
 `lib/expenseForm.ts` turns the text into an expense or explains what's wrong, and the form shows
-that message without losing what you typed. The group itself is also state, and balances are
-recalculated from its expenses every time it changes, so the two can never disagree.
+that message without losing what you typed. The group itself is also state. Balances and settle-up
+payments are recalculated from its expenses every time it changes, so they can never disagree.
 
 ### Balances
 
@@ -97,7 +98,7 @@ lib/expenseForm.ts  turns the form's text into an expense
 lib/sample.ts       the sample group shown on the home page
 lib/*.test.ts       tests
 app/                the Next.js pages
-components/         React components (GroupView, AddExpenseForm, ExpenseList, BalanceList)
+components/         React components (GroupView puts the page together from the others)
 ```
 
 ## License
