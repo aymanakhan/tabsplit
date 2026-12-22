@@ -11,8 +11,10 @@ interface AddExpenseFormProps {
   onAdd: (expense: Expense) => void;
 }
 
+// text-base is 16px: iPhones zoom the page in when you tap a field with smaller text.
+// min-h-11 is 44px, a comfortable size to tap with a finger.
 const inputStyle =
-  "mt-1 block w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
+  "mt-1 block min-h-11 w-full rounded-md border border-zinc-300 bg-transparent px-3 text-base font-normal dark:border-zinc-700";
 
 /** A form for adding an expense that's split evenly between the people ticked. */
 export function AddExpenseForm({ members, onAdd }: AddExpenseFormProps) {
@@ -87,7 +89,7 @@ export function AddExpenseForm({ members, onAdd }: AddExpenseFormProps) {
         <legend className="text-sm font-medium">Split evenly between</legend>
         <div className="mt-1 flex flex-wrap gap-x-5">
           {members.map((member) => (
-            <label key={member.id} className="flex items-center gap-2 py-2">
+            <label key={member.id} className="flex min-h-11 items-center gap-2">
               <input
                 type="checkbox"
                 checked={among.includes(member.id)}
@@ -108,7 +110,7 @@ export function AddExpenseForm({ members, onAdd }: AddExpenseFormProps) {
 
       <button
         type="submit"
-        className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800"
+        className="min-h-11 w-full rounded-md bg-teal-700 px-4 font-medium text-white hover:bg-teal-800 sm:w-auto"
       >
         Add expense
       </button>
