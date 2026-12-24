@@ -17,7 +17,7 @@ export function ExpenseList({ group }: { group: Group }) {
         // That's fine while the list never changes order.
         <li key={index} className="flex items-start justify-between gap-4 px-4 py-3">
           <div className="min-w-0">
-            <p className="font-medium">{expense.description}</p>
+            <p className="font-medium wrap-anywhere">{expense.description}</p>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {nameOf(expense.paidBy)} paid · {describeSplit(expense.split, nameOf)}
             </p>

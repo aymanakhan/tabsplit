@@ -166,7 +166,7 @@ export function AddExpenseForm({ members, onAdd }: AddExpenseFormProps) {
       )}
 
       {error !== "" && (
-        <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">
+        <p role="alert" className="text-sm wrap-anywhere text-rose-700 dark:text-rose-400">
           {error}
         </p>
       )}
