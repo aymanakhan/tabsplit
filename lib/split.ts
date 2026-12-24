@@ -46,7 +46,7 @@ export function computeShares(totalCents: number, split: Split): Share[] {
       const sharesTotal = split.shares.reduce((sum, share) => sum + share.amountCents, 0);
       if (sharesTotal !== totalCents) {
         throw new Error(
-          `Shares add up to ${formatCents(sharesTotal)} but the expense is ${formatCents(totalCents)}`,
+          `Amounts add up to ${formatCents(sharesTotal)} but the expense is ${formatCents(totalCents)}`,
         );
       }
       return split.shares.map((share) => ({ ...share }));

@@ -34,7 +34,7 @@ describe("computeShares: exact", () => {
       { person: "Ben", amountCents: 900 },
     ];
     expect(() => computeShares(2000, { type: "exact", shares: tooLittle })).toThrow(
-      "Shares add up to $19.00 but the expense is $20.00",
+      "Amounts add up to $19.00 but the expense is $20.00",
     );
 
     const tooMuch = [

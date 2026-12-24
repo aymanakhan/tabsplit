@@ -101,7 +101,7 @@ describe("computeBalances", () => {
     expect(bad({ split: even(["Ana", "Zoe"]) })).toThrow();
     expect(bad({ split: even(["Ana", "Ana"]) })).toThrow();
     expect(bad({ split: { type: "exact", shares: [{ person: "Ben", amountCents: 99 }] } })).toThrow(
-      '"Test": Shares add up to $0.99 but the expense is $1.00',
+      '"Test": Amounts add up to $0.99 but the expense is $1.00',
     );
   });
 
