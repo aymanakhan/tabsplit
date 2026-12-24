@@ -16,6 +16,7 @@ function renderTrip() {
 
 const descriptionField = () => screen.getByLabelText<HTMLInputElement>("What was it for?");
 const amountField = () => screen.getByLabelText<HTMLInputElement>("Amount ($)");
+const splitTypeField = () => screen.getByLabelText("How to split it");
 const submit = () => screen.getByRole("button", { name: "Add expense" });
 
 describe("settling up", () => {
@@ -91,5 +92,69 @@ describe("adding an expense", () => {
 
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByText("Pizza")).toBeDefined();
+  });
+});
+
+describe("choosing how to split", () => {
+  it("splits by percent, leaving out anyone left blank, then clears the numbers", async () => {
+    const user = renderTrip();
+
+    await user.type(descriptionField(), "Rent");
+    await user.type(amountField(), "100");
+    await user.selectOptions(splitTypeField(), "By percent");
+    await user.type(screen.getByLabelText("Ana"), "60");
+    await user.type(screen.getByLabelText("Cal"), "40");
+    await user.click(submit());
+
+    expect(screen.getByText("Ana paid · By percent: Ana 60%, Cal 40%")).toBeDefined();
+    expect(screen.getByText("Cal pays Ana")).toBeDefined();
+    expect(screen.queryByText("Ben pays Ana")).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>("Ana").value).toBe("");
+  });
+
+  it("splits by shares", async () => {
+    const user = renderTrip();
+
+    await user.type(descriptionField(), "Cabin");
+    await user.type(amountField(), "90");
+    await user.selectOptions(splitTypeField(), "By shares");
+    await user.type(screen.getByLabelText("Ana"), "2");
+    await user.type(screen.getByLabelText("Ben"), "1");
+    await user.click(submit());
+
+    expect(screen.getByText("Ana paid · By shares: Ana 2, Ben 1")).toBeDefined();
+    expect(screen.getByText("owes $30.00")).toBeDefined();
+  });
+
+  it("explains amounts that don't add up, and keeps them to be fixed", async () => {
+    const user = renderTrip();
+
+    await user.type(descriptionField(), "Lunch");
+    await user.type(amountField(), "20");
+    await user.selectOptions(splitTypeField(), "By amount");
+    await user.type(screen.getByLabelText("Ana"), "12");
+    await user.type(screen.getByLabelText("Ben"), "7");
+    await user.click(submit());
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      `"Lunch": Amounts add up to $19.00 but the expense is $20.00`,
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Ana").value).toBe("12");
+
+    await user.clear(screen.getByLabelText("Ben"));
+    await user.type(screen.getByLabelText("Ben"), "8");
+    await user.click(submit());
+
+    expect(screen.getByText("Ana paid · By amount: Ana $12.00, Ben $8.00")).toBeDefined();
+  });
+
+  it("starts with empty boxes after switching to another kind of split", async () => {
+    const user = renderTrip();
+
+    await user.selectOptions(splitTypeField(), "By amount");
+    await user.type(screen.getByLabelText("Ana"), "12.50");
+    await user.selectOptions(splitTypeField(), "By percent");
+
+    expect(screen.getByLabelText<HTMLInputElement>("Ana").value).toBe("");
   });
 });
