@@ -8,6 +8,17 @@ of people.
 > you can open a sample group, add expenses to it and watch the balances and settle-up payments
 > change. Nothing is saved yet, so added expenses disappear on refresh.
 
+## Screenshots
+
+A group's page: who pays whom, everyone's balance, and a form that splits an expense any of four
+ways.
+
+![The Lake weekend group, with its expenses, balances, settle-up payments and the add-expense form](docs/group.png)
+
+|                   Home page                    |                                              On a phone                                               |
+| :--------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
+| ![Home page listing two groups](docs/home.png) | <img src="docs/phone.png" alt="The group page on a phone, with settle-up payments first" width="260"> |
+
 ## Features
 
 - [x] Exact money math in whole cents (no floating-point rounding errors), refusing amounts too
@@ -19,10 +30,10 @@ of people.
 - [x] Groups whose members have stable ids, so renaming someone never breaks their expenses
 - [x] Home page listing your groups, and a page for each one at its own address (`/groups/<id>`)
 - [x] Each group's expenses and everyone's balance
-- [x] Form for adding an evenly split expense, with clear messages when something's wrong
+- [x] Form for adding an expense, split evenly or by amount, percent or shares, with clear messages
+      when something's wrong
 - [x] Settle-up panel showing who pays whom, updated as expenses are added
 - [x] Layout that works on phones, with the settle-up payments first
-- [ ] Choosing the other kinds of split in the form
 - [ ] Accounts and invite links
 - [ ] Live updates when someone in the group adds an expense
 
@@ -58,7 +69,9 @@ such group. The sample groups' pages are built ahead of time, so they load as re
 
 The form keeps what you type in React state. When you submit it, `readExpense` in
 `lib/expenseForm.ts` turns the text into an expense or explains what's wrong, and the form shows
-that message without losing what you typed. The group itself is also state. Balances and settle-up
+that message without losing what you typed. Choosing how to split swaps the checkboxes for a box per
+person, and anyone left blank isn't part of the expense. Percentages and shares must be whole
+numbers, which keeps the math exact. The group itself is also state. Balances and settle-up
 payments are recalculated from its expenses every time it changes, so they can never disagree.
 
 ### Balances
@@ -91,7 +104,7 @@ npm test           # run the test suite
 npm run typecheck  # check types without running anything
 npm run lint       # look for likely mistakes with ESLint
 npm run format     # format the code with Prettier
-npm run dev     # start the app at http://localhost:3000
+npm run dev        # start the app at http://localhost:3000
 ```
 
 ## Project structure
@@ -106,6 +119,7 @@ lib/sample.ts       the sample groups
 lib/*.test.ts       tests
 app/                the shared layout, home page and "not found" page
 app/groups/[id]/    the page for one group
+docs/               screenshots for this README
 components/         React components (GroupView puts the page together from the others)
 ```
 
