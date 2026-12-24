@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addExpense, settleGroup, type Group } from "@/lib/group";
+import { addExpense, settleGroup, totalSpent, type Group } from "@/lib/group";
 import { formatCents } from "@/lib/money";
 import { AddExpenseForm } from "./AddExpenseForm";
 import { BalanceList } from "./BalanceList";
@@ -10,22 +10,20 @@ import { Section } from "./Section";
 import { SettleUpList } from "./SettleUpList";
 
 /**
- * One group's page: who pays whom, balances, expenses and the form for adding more. The group is kept in
- * state, and everything else is worked out from it, so adding an expense updates it all.
+ * One group's page: who pays whom, balances, expenses and the form for adding more. The group is
+ * kept in state, and everything else is worked out from it, so adding an expense updates it all.
  */
 export function GroupView({ initialGroup }: { initialGroup: Group }) {
   const [group, setGroup] = useState(initialGroup);
   const { balances, payments } = settleGroup(group);
-  const total = group.expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
 
   return (
     <>
       <header className="mb-8">
-        <p className="text-sm font-semibold text-teal-700 dark:text-teal-400">tabsplit</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{group.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{group.name}</h1>
         <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          {group.members.length} people · {group.expenses.length} expenses · {formatCents(total)}{" "}
-          total
+          {group.members.length} people · {group.expenses.length} expenses ·{" "}
+          {formatCents(totalSpent(group))} total
         </p>
         <p className="mt-1 text-sm text-zinc-500">
           A sample group with made-up names and amounts. Expenses you add aren&apos;t saved yet, so

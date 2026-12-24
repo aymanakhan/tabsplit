@@ -1,12 +1,15 @@
-import { GroupView } from "@/components/GroupView";
-import { sampleGroup } from "@/lib/sample";
+import { GroupList } from "@/components/GroupList";
+import { sampleGroups } from "@/lib/sample";
 
-// A Server Component: it picks the group to show and hands it to GroupView, which runs in the
-// browser too because people can add expenses there.
+// The home page, at "/". Nothing on it is interactive, so it's all Server Components.
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
-      <GroupView initialGroup={sampleGroup} />
-    </main>
+    <>
+      <h1 className="text-3xl font-semibold tracking-tight">Your groups</h1>
+      <p className="mt-2 mb-8 text-zinc-600 dark:text-zinc-400">
+        These are samples with made-up names and amounts. Open one to add expenses and settle up.
+      </p>
+      <GroupList groups={sampleGroups} />
+    </>
   );
 }

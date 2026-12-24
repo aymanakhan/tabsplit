@@ -16,20 +16,22 @@ export interface Member {
 }
 
 export interface Group {
+  /** Identifies the group in its page's address: /groups/<id>. */
+  id: string;
   name: string;
   members: Member[];
   /** Each expense's paidBy and split refer to member ids. */
   expenses: Expense[];
 }
 
-/** Makes a new group. Every member gets a fresh, unique id. */
+/** Makes a new group. The group and every member get a fresh, unique id. */
 export function createGroup(name: string, memberNames: string[]): Group {
   const groupName = name.trim();
   if (groupName === "") {
     throw new Error("A group needs a name");
   }
 
-  let group: Group = { name: groupName, members: [], expenses: [] };
+  let group: Group = { id: crypto.randomUUID(), name: groupName, members: [], expenses: [] };
   for (const memberName of memberNames) {
     group = addMember(group, memberName);
   }
@@ -71,6 +73,11 @@ export function addExpense(group: Group, expense: Expense): Group {
 export function settleGroup(group: Group): { balances: Map<string, number>; payments: Payment[] } {
   const balances = computeBalances(memberIds(group), group.expenses);
   return { balances, payments: settleUp(balances) };
+}
+
+/** How much the group has spent altogether, in cents. */
+export function totalSpent(group: Group): number {
+  return group.expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
 }
 
 /** Looks up a member by id and throws if there isn't one. */

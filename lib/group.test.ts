@@ -7,6 +7,7 @@ import {
   removeMember,
   renameMember,
   settleGroup,
+  totalSpent,
   type Group,
 } from "./group";
 import type { Expense } from "./settle";
@@ -27,6 +28,7 @@ describe("createGroup", () => {
     const group = createGroup("  Ski trip ", [" Ana", "Ben ", "Cal"]);
 
     expect(group.name).toBe("Ski trip");
+    expect(group.id).not.toBe(createGroup("Ski trip", []).id); // same name, still a different group
     expect(group.members.map((m) => m.name)).toEqual(["Ana", "Ben", "Cal"]);
     expect(new Set(group.members.map((m) => m.id)).size).toBe(3);
     expect(group.expenses).toEqual([]);
@@ -38,6 +40,16 @@ describe("createGroup", () => {
     expect(() => createGroup("Trip", ["Ana", "ana"])).toThrow(
       "Trip already has a member named ana",
     );
+  });
+});
+
+describe("totalSpent", () => {
+  it("adds up every expense, and is 0 for a new group", () => {
+    const { group, ana, ben } = roommates();
+    expect(totalSpent(group)).toBe(0);
+
+    const withLunches = [lunch(ana, [ana, ben]), lunch(ben, [ana])].reduce(addExpense, group);
+    expect(totalSpent(withLunches)).toBe(4000);
   });
 });
 
