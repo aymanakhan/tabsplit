@@ -33,11 +33,11 @@ export function toCents(dollars: string): number {
   return cents;
 }
 
-/** Turns cents back into a dollar string for display: 1250 -> "$12.50", -300 -> "-$3.00". */
+/** Turns cents back into a dollar string for display: 1250 -> "$12.50", 246500 -> "$2,465.00". */
 export function formatCents(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const absolute = Math.abs(cents);
-  const dollars = Math.floor(absolute / 100);
+  const dollars = Math.floor(absolute / 100).toLocaleString("en-US"); // 2465 -> "2,465"
   const remainder = absolute % 100;
   return `${sign}$${dollars}.${String(remainder).padStart(2, "0")}`;
 }

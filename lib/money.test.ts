@@ -50,6 +50,11 @@ describe("formatCents", () => {
     expect(formatCents(0)).toBe("$0.00");
     expect(formatCents(-300)).toBe("-$3.00");
   });
+
+  it("puts commas in thousands", () => {
+    expect(formatCents(246500)).toBe("$2,465.00");
+    expect(formatCents(-123456789)).toBe("-$1,234,567.89");
+  });
 });
 
 describe("splitEvenly", () => {
