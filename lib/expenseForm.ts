@@ -5,6 +5,13 @@
 
 import { toCents } from "./money";
 import type { Expense } from "./settle";
+import type { Split } from "./split";
+
+/** What was typed next to one person's name: dollars, a percentage or a number of shares. */
+export interface TypedPart {
+  person: string;
+  text: string;
+}
 
 /** The form's fields, exactly as the person filled them in. */
 export interface ExpenseFields {
@@ -13,11 +20,17 @@ export interface ExpenseFields {
   amount: string;
   /** The id of the member who paid. */
   paidBy: string;
-  /** The ids of the members splitting it evenly. */
+  splitType: Split["type"];
+  /** The ids of the members ticked. Only used by an even split. */
   among: string[];
+  /** One entry per member. Used by every split type except even. */
+  parts: TypedPart[];
 }
 
-/** Checks the fields and builds the expense. Throws an error with a message to show the person. */
+/**
+ * Checks the fields and builds the expense. Throws an error with a message to show the person.
+ * Whether the parts add up to the total is checked later, by computeShares.
+ */
 export function readExpense(fields: ExpenseFields): Expense {
   const description = fields.description.trim();
   if (description === "") {
@@ -30,13 +43,58 @@ export function readExpense(fields: ExpenseFields): Expense {
   if (amountCents === 0) {
     throw new Error("The amount must be more than $0");
   }
-  if (fields.among.length === 0) {
-    throw new Error("Pick at least one person to split with");
+  return { description, amountCents, paidBy: fields.paidBy, split: readSplit(fields) };
+}
+
+function readSplit({ splitType, among, parts }: ExpenseFields): Split {
+  switch (splitType) {
+    case "even":
+      if (among.length === 0) {
+        throw new Error("Pick at least one person to split with");
+      }
+      return { type: "even", among };
+    case "exact": {
+      const shares = readParts(parts, toCents);
+      return {
+        type: "exact",
+        shares: shares.map(({ person, value }) => ({ person, amountCents: value })),
+      };
+    }
+    case "percent": {
+      const percents = readParts(parts, toWholeNumber);
+      return {
+        type: "percent",
+        percents: percents.map(({ person, value }) => ({ person, weight: value })),
+      };
+    }
+    case "shares": {
+      const weights = readParts(parts, toWholeNumber);
+      return {
+        type: "shares",
+        weights: weights.map(({ person, value }) => ({ person, weight: value })),
+      };
+    }
   }
-  return {
-    description,
-    amountCents,
-    paidBy: fields.paidBy,
-    split: { type: "even", among: fields.among },
-  };
+}
+
+/** Reads each person's number with `read`, leaving out anyone whose box is blank or zero. */
+function readParts(
+  parts: TypedPart[],
+  read: (text: string) => number,
+): { person: string; value: number }[] {
+  const included = parts
+    .filter(({ text }) => text.trim() !== "")
+    .map(({ person, text }) => ({ person, value: read(text) }))
+    .filter(({ value }) => value > 0);
+  if (included.length === 0) {
+    throw new Error("Fill in a number for at least one person");
+  }
+  return included;
+}
+
+function toWholeNumber(text: string): number {
+  if (!/^\d+$/.test(text.trim())) {
+    throw new Error(`"${text}" is not a whole number`);
+  }
+  return Number(text);
 }
